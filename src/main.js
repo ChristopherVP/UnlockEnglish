@@ -15,7 +15,7 @@ const { levelView } = window.App;
 const { loginView } = window.App;
 const { topicView } = window.App;
 const { bi, errorText, initLanguageToggle } = window.App;
-const { confirmExit, createExitGuard, createThemeToggle } = window.App;
+const { createTranslator, TranslationService, confirmExit, createExitGuard, createThemeToggle } = window.App;
 
 /* Punto de composición: aquí se crean las dependencias y se conectan. */
 
@@ -42,12 +42,18 @@ function start() {
   const [level] = levels;
 
   const theme = createThemeToggle(document.getElementById("theme-toggle"));
+  const translator = createTranslator({
+    toggle: document.getElementById("translator-toggle"),
+    speech,
+    service: new TranslationService((url) => window.fetch(url)),
+  });
   let goBack = () => {};
-  const guard = createExitGuard(() => goBack());
+  const guard = createExitGuard(() => translator.close() || goBack());
 
   const showLogin = () => {
     guard.disable();
     theme.disable();
+    translator.disable();
     userBar.replaceChildren();
     render(loginView({ auth, onSuccess: openSession }));
   };
@@ -72,6 +78,7 @@ function start() {
       return render(topicView({ topic, course, speech, report, pronounce, onBack: showLevel }));
     };
     theme.enable();
+    translator.enable();
     guard.enable();
     showLevel();
   }

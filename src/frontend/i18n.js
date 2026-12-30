@@ -16,6 +16,11 @@ function bi(es, en) {
 const ERRORS_EN = {
   "Usuario: 3 a 20 letras, números o guion bajo.": "Username: 3 to 20 letters, numbers or underscore.",
   "Instala una voz en inglés en tu dispositivo para escuchar el audio.": "Install an English voice on your device to play audio.",
+  "Escribe o dicta un texto para traducir.": "Type or dictate a text to translate.",
+  "El texto es demasiado largo.": "The text is too long.",
+  "No se pudo conectar con el traductor. Revisa tu internet.": "Could not reach the translator. Check your internet.",
+  "El traductor no está disponible por ahora. Inténtalo más tarde.": "The translator is unavailable. Try again later.",
+  "Primero escribe o traduce un texto.": "Type or translate a text first.",
   "La cédula no es válida.": "The ID number is not valid.",
   "La contraseña necesita 8 caracteres o más, con letras y números.": "Password needs 8+ characters with letters and numbers.",
   "Escribe tus apellidos y nombres, solo letras.": "Enter your full name, letters only.",

@@ -1,4 +1,4 @@
-const CACHE = "unlockenglish-v4";
+const CACHE = "unlockenglish-v5";
 const STATIC = ["./", "index.html", "css/styles.css", "manifest.webmanifest", "assets/logo.svg", "assets/icon-192.png", "assets/icon-512.png"];
 
 async function precache() {

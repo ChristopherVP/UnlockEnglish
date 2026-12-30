@@ -13,9 +13,9 @@ const { theoryView } = window.App;
 const TASK_LABELS = {
   fill: ["Completar", "Fill in"], truefalse: ["Verdadero o falso", "True or false"],
   choice: ["Opción múltiple", "Multiple choice"], error: ["Encontrar el error", "Find the mistake"],
-  listening: ["Listening", "Listening"], speaking: ["Hablar (opcional)", "Speaking (optional)"],
+  listening: ["Comprensión auditiva", "Listening"], speaking: ["Hablar (opcional)", "Speaking (optional)"],
 };
-const WRITING = ["Writing (opcional)", "Writing (optional)"];
+const WRITING = ["Escritura (opcional)", "Writing (optional)"];
 const EXTRA_TASKS = { speaking: speakingTask, writing: writingTask };
 
 function topicView({ topic, course, speech, report, pronounce, onBack }) {

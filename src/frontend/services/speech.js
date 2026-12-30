@@ -36,12 +36,12 @@ class SpeechService {
     speechSynthesis.speak(utterance);
   }
 
-  listen() {
+  listen(lang = "en-US") {
     const Recognition = this.browser.SpeechRecognition ?? this.browser.webkitSpeechRecognition;
     if (!Recognition) return Promise.reject(new Error("Tu navegador no reconoce voz. Usa Chrome o Edge."));
     return new Promise((resolve, reject) => {
       const recognition = new Recognition();
-      recognition.lang = "en-US";
+      recognition.lang = lang;
       recognition.onresult = (event) => resolve(event.results[0][0].transcript);
       recognition.onerror = (event) => reject(new Error(`No se pudo usar el micrófono (${event.error}).`));
       recognition.onend = () => reject(new Error("No escuché nada. Inténtalo otra vez."));
