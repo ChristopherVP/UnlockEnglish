@@ -16,7 +16,7 @@ window.App.topicSources.push({
 [I] am a student.~Yo soy estudiante.~He,They
 [You] are my friend.~Tú eres mi amigo.~I,It
 Tom: [he] is tall.~Tom: él es alto.~she,it
-Maria: [she] is happy.~Maria: ella está feliz.~he,it
+Maria: [she] is happy.~María: ella está feliz.~he,it
 The computer: [it] is new.~La computadora: es nueva.~he,she
 My sister and I: [we] are ready.~Mi hermana y yo: estamos listos.~they,you
 Ana and Luis: [they] are here.~Ana y Luis: ellos están aquí.~we,it

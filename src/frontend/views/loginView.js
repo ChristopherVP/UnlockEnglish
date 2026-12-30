@@ -78,7 +78,6 @@ function registerForm({ auth, onSuccess, show }) {
   const controls = {
     cedula: cedulaInput(),
     username: lettersOnly(input({ autocomplete: "username", maxLength: 20 }), /[^A-Za-z0-9_]/g),
-    fullName: lettersOnly(input({ autocomplete: "name", maxLength: 50 }), /[^\p{L}\p{M} ]/gu),
     password: passwordInput("new-password"),
     repeat: passwordInput("new-password"),
     question: el("select", {}, ...QUESTIONS.map((text) => el("option", { value: text }, text))),
@@ -91,7 +90,6 @@ function registerForm({ auth, onSuccess, show }) {
   },
     field("Cédula", "ID number", controls.cedula),
     field("Usuario", "Username", controls.username),
-    field("Apellidos y nombres", "Full name", controls.fullName),
     field("Contraseña (8+, con números)", "Password (8+, with numbers)", controls.password),
     field("Repetir contraseña", "Repeat password", controls.repeat),
     showPasswords(controls.password, controls.repeat),

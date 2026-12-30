@@ -26,10 +26,9 @@ const checkPassword = (password) => assert(
   password.length >= MIN_PASSWORD && /\p{L}/u.test(password) && /\d/.test(password),
   "La contraseña necesita 8 caracteres o más, con letras y números.");
 
-function checkRegistration({ cedula, username, fullName, password, repeat, question, answer }) {
+function checkRegistration({ cedula, username, password, repeat, question, answer }) {
   checkCedula(cedula);
   assert(/^[a-z0-9_]{3,20}$/.test(normalizeUsername(username)), "Usuario: 3 a 20 letras, números o guion bajo.");
-  assert(fullName.trim().length <= 50 && /^\p{L}+( \p{L}+)+$/u.test(fullName.trim().normalize("NFC")), "Escribe tus apellidos y nombres, solo letras.");
   checkPassword(password);
   assert(password === repeat, "Las contraseñas no coinciden.");
   assert(question, "Elige una pregunta de seguridad.");

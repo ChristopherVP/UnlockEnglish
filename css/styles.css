@@ -9,7 +9,7 @@ button, input, select, textarea { font: inherit; color: var(--ink); background: 
 button { cursor: pointer; font-weight: 600; }
 button:hover:enabled { border-color: var(--violet); }
 button:disabled { cursor: not-allowed; opacity: .5; }
-[aria-pressed="true"], [aria-selected="true"], button.primary { color: #fff; background: var(--violet); border-color: var(--violet); }
+[aria-pressed="true"], .task-list [aria-pressed="true"], button.primary { color: #fff; background: var(--violet); border-color: var(--violet); }
 button.install { background: var(--sun); border-color: var(--sun); }
 button.link { padding: 0; border: 0; background: none; color: var(--violet); text-decoration: underline; }
 :focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
@@ -47,13 +47,17 @@ body:has(.auth) header { display: none; }
 .register input[type], .register select { padding: .4rem .8rem; }
 .register button.primary { padding: .45rem; }
 .auth-panel form.register { grid-template-columns: 1fr 1fr; gap: .6rem .8rem; width: min(100%, 36rem); }
-.register h2, .register .check, .register .link, .register .message, .register .primary, .register .field:nth-of-type(3), .register .field:nth-of-type(7), .register .field:nth-of-type(8) { grid-column: 1 / -1; }
+.register h2, .register .check, .register .link, .register .message, .register .primary, .register .field:nth-of-type(6), .register .field:nth-of-type(7) { grid-column: 1 / -1; }
 .register .field { min-width: 0; }
 dialog.confirm { width: min(92vw, 26rem); padding: 1.5rem; text-align: center; color: var(--ink); background: var(--surface); border: 2px solid var(--violet); border-radius: 20px; }
 dialog.confirm::backdrop { background: rgb(12 10 35 / 70%); }
 dialog.confirm img { border-radius: 16px; }
 dialog.confirm .actions { justify-content: center; }
 button.danger { color: var(--bad); border-color: var(--bad); }
+.task-list { list-style: none; margin: 0 0 1rem; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.task-list li + li { border-top: 1px solid var(--line); }
+.task-list button { display: block; width: 100%; padding: .8rem 1rem; text-align: left; border: 0; border-radius: 0; }
+.tasks > summary { padding: .7rem 1rem; color: #fff; background: #3f3597; border-radius: 10px; }
 @media (max-width: 720px) {
   .auth-panel form.register { grid-template-columns: 1fr; }
   .auth { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }

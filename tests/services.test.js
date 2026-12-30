@@ -11,7 +11,7 @@ const memoryStore = () => {
 
 test("registra, ingresa y rechaza una contraseña mala", async () => {
   const auth = new AuthService(new UserRepository(memoryStore()));
-  const data = { cedula: "1710034065", username: "Ana_1", fullName: "Perez Ana", password: "secreto1", repeat: "secreto1", question: "¿Mascota?", answer: "Firuláis" };
+  const data = { cedula: "1710034065", username: "Ana_1", password: "secreto1", repeat: "secreto1", question: "¿Mascota?", answer: "Firuláis" };
   await auth.register(data);
   await assert.rejects(auth.register(data), /usuario ya existe/);
   await assert.rejects(auth.register({ ...data, username: "otra" }), /cédula ya tiene/);

@@ -24,7 +24,7 @@ She is [an] engineer.~Ella es ingeniera.~a,the
 He is [a] student.~Él es estudiante.~an,two
 He is [an] honest man.~Él es un hombre honesto.~a,two
 I see [a] dog. The dog is big.~Veo un perro. El perro es grande.~an,two
-[The] sun is hot.~El sol es caliente.~A,An
+[The] sun is hot.~El sol está caliente.~A,An
 Open [the] door, please.~Abre la puerta, por favor.~a,an
 It is [an] egg.~Es un huevo.~a,two`,
 });

@@ -16,13 +16,13 @@ window.App.topicSources.push({
   ],
   // frase con [respuesta] ~ español ~ opciones incorrectas
   sentences: `
-A B [C] D~a be ce de~G,K
-E [F] G H~e efe ge hache~S,M
-[I] J K L~i jota ka ele~E,Y
-M N [O] P~eme ene o pe~U,Q
-Q R [S] T~cu erre ese te~F,X
-U V [W] X~u uve uve doble equis~M,B
-W X Y [Z]~uve doble equis ye zeta~C,S
+A B [C] D~letras A, B, C, D~G,K
+E [F] G H~letras E, F, G, H~S,M
+[I] J K L~letras I, J, K, L~E,Y
+M N [O] P~letras M, N, O, P~U,Q
+Q R [S] T~letras Q, R, S, T~F,X
+U V [W] X~letras U, V, W, X~M,B
+W X Y [Z]~letras W, X, Y, Z~C,S
 A [E] I O U~las vocales~I,Y
 C A [T]~letras de «gato» en inglés~D,B
 D O [G]~letras de «perro» en inglés~J,Q

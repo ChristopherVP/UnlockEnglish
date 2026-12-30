@@ -1,11 +1,12 @@
-const CACHE = "unlockenglish-v2";
+const CACHE = "unlockenglish-v4";
 const STATIC = ["./", "index.html", "css/styles.css", "manifest.webmanifest", "assets/logo.svg", "assets/icon-192.png", "assets/icon-512.png"];
 
 async function precache() {
   const html = await (await fetch("index.html", { cache: "reload" })).text();
   const scripts = [...html.matchAll(/<script src="([^"]+)"/g)].map(([, src]) => src);
   const cache = await caches.open(CACHE);
-  await cache.addAll([...STATIC, ...scripts]);
+  await cache.addAll([...STATIC, ...scripts].map((url) => new Request(url, { cache: "reload" })));
+  await self.skipWaiting();
 }
 
 async function removeOldCaches() {
@@ -16,7 +17,7 @@ async function removeOldCaches() {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(request);
+    const response = await fetch(request, { cache: "no-cache" });
     if (response.ok) await cache.put(request, response.clone());
     return response;
   } catch (error) {

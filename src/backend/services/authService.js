@@ -34,7 +34,7 @@ class AuthService {
     const answerHash = await hashSecret(normalizeAnswer(data.answer), salt);
     this.ensureUnique(username, data.cedula);
     const displayName = data.username.trim();
-    this.users.add({ username, displayName, cedula: data.cedula, fullName: data.fullName.trim(), question: data.question, salt, hash, answerHash });
+    this.users.add({ username, displayName, cedula: data.cedula, question: data.question, salt, hash, answerHash });
     return displayName;
   }
 

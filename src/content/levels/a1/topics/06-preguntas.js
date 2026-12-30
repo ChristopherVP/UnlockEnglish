@@ -20,10 +20,10 @@ window.App.topicSources.push({
 [Am] I late?~¿Llego tarde?~Is,Are
 [Is] it a dog?~¿Es un perro?~Are,Am
 [Are] we ready?~¿Estamos listos?~Is,Am
-Yes, I [am].~Sí (yo).~is,are
-No, she [isn't].~No (ella).~aren't,don't
-Yes, they [are].~Sí (ellos).~is,am
-No, he [isn't].~No (él).~aren't,not
-No, we [aren't].~No (nosotros).~isn't,not`,
+Yes, I [am].~Sí, lo soy.~is,are
+No, she [isn't].~No, ella no.~aren't,don't
+Yes, they [are].~Sí, ellos sí.~is,am
+No, he [isn't].~No, él no.~aren't,not
+No, we [aren't].~No, nosotros no.~isn't,not`,
 });
 })();

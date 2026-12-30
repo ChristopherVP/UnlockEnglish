@@ -22,7 +22,7 @@ function topicView({ topic, course, speech, report, pronounce, onBack }) {
   const labels = topic.id === "evaluacion" ? { ...TASK_LABELS, writing: WRITING } : TASK_LABELS;
   const taskIds = Object.keys(labels);
   const summary = el("p", { className: "result", role: "status" });
-  const panel = el("div", { role: "tabpanel", hidden: true });
+  const panel = el("div", { role: "region", hidden: true });
   const toggle = button("", () => setVisible(panel.hidden), { hidden: true });
 
   function setVisible(visible) {
@@ -30,7 +30,7 @@ function topicView({ topic, course, speech, report, pronounce, onBack }) {
     toggle.replaceChildren(visible ? bi("Ocultar tarea", "Hide task") : bi("Mostrar tarea", "Show task"));
   }
 
-  const tabs = taskIds.map((taskId) => button("", () => openTask(taskId), { role: "tab", ariaSelected: "false" }));
+  const tabs = taskIds.map((taskId) => button("", () => openTask(taskId), { ariaPressed: "false" }));
 
   function refresh() {
     const scores = course.taskScores(topic.id);
@@ -56,7 +56,7 @@ function topicView({ topic, course, speech, report, pronounce, onBack }) {
   }
 
   function openTask(taskId) {
-    tabs.forEach((tab, i) => tab.setAttribute("aria-selected", String(taskIds[i] === taskId)));
+    tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(taskIds[i] === taskId)));
     panel.replaceChildren(createTask(taskId));
     toggle.hidden = false;
     setVisible(true);
@@ -68,8 +68,9 @@ function topicView({ topic, course, speech, report, pronounce, onBack }) {
     el("h2", {}, bi(...topic.title)),
     summary,
     theoryView(topic, { speech, report, pronounce }),
-    el("h3", {}, bi("Tareas", "Tasks")),
-    el("div", { role: "tablist", className: "actions" }, ...tabs),
+    el("details", { open: true, className: "tasks" },
+      el("summary", {}, bi("Tareas", "Tasks"), ` (${taskIds.length})`),
+      el("ol", { className: "task-list" }, ...tabs.map((tab) => el("li", {}, tab)))),
     toggle,
     panel);
 }

@@ -2,6 +2,19 @@
 window.App = window.App || {};
 
 (() => {
+function speakable(text) {
+  const words = text.match(/[A-Za-z']+/g) ?? [];
+  const spelled = words.length > 0 && words.every((word) => word.length === 1);
+  return spelled ? words.join(", ").toUpperCase() : text;
+}
+
+function englishVoice(voices) {
+  const normalized = (voice) => voice.lang.replace("_", "-");
+  const voice = voices.find((item) => normalized(item) === "en-US") ?? voices.find((item) => normalized(item).startsWith("en"));
+  if (!voice && voices.length > 0) throw new Error("Instala una voz en inglés en tu dispositivo para escuchar el audio.");
+  return voice ?? null;
+}
+
 /** Adaptador de las APIs de voz del navegador. */
 class SpeechService {
   constructor(browser) {
@@ -11,10 +24,11 @@ class SpeechService {
   speak(text, rate, onError) {
     const { speechSynthesis, SpeechSynthesisUtterance } = this.browser;
     if (!speechSynthesis) throw new Error("Tu navegador no permite audio. Usa Chrome o Edge.");
-    const utterance = new SpeechSynthesisUtterance(/^[a-z]$/.test(text) ? text.toUpperCase() : text);
+    const voice = englishVoice(speechSynthesis.getVoices());
+    const utterance = new SpeechSynthesisUtterance(speakable(text));
     utterance.lang = "en-US";
     utterance.rate = rate;
-    utterance.voice = speechSynthesis.getVoices().find((voice) => voice.lang.startsWith("en")) ?? null;
+    utterance.voice = voice;
     utterance.onerror = ({ error }) => {
       if (!["interrupted", "canceled"].includes(error)) onError(`No se pudo reproducir (${error}).`);
     };
