@@ -29,7 +29,7 @@ const checkPassword = (password) => assert(
 function checkRegistration({ cedula, username, fullName, password, repeat, question, answer }) {
   checkCedula(cedula);
   assert(/^[a-z0-9_]{3,20}$/.test(normalizeUsername(username)), "Usuario: 3 a 20 letras, números o guion bajo.");
-  assert(/^\p{L}+( \p{L}+)+$/u.test(fullName.trim().replace(/\s+/g, " ")), "Escribe tus apellidos y nombres, solo letras.");
+  assert(fullName.trim().length <= 50 && /^\p{L}+( \p{L}+)+$/u.test(fullName.trim().normalize("NFC")), "Escribe tus apellidos y nombres, solo letras.");
   checkPassword(password);
   assert(password === repeat, "Las contraseñas no coinciden.");
   assert(question, "Elige una pregunta de seguridad.");

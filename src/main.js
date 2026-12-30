@@ -15,6 +15,7 @@ const { levelView } = window.App;
 const { loginView } = window.App;
 const { topicView } = window.App;
 const { bi, errorText, initLanguageToggle } = window.App;
+const { confirmExit, createExitGuard, createThemeToggle } = window.App;
 
 /* Punto de composición: aquí se crean las dependencias y se conectan. */
 
@@ -40,20 +41,38 @@ function start() {
   const speech = new SpeechService(window);
   const [level] = levels;
 
+  const theme = createThemeToggle(document.getElementById("theme-toggle"));
+  let goBack = () => {};
+  const guard = createExitGuard(() => goBack());
+
   const showLogin = () => {
+    guard.disable();
+    theme.disable();
     userBar.replaceChildren();
     render(loginView({ auth, onSuccess: openSession }));
   };
 
-  function openSession(username) {
-    const course = new CourseService(level, progress, username);
-    const showLevel = () => render(levelView({ level, overview: course.overview(), onOpen: showTopic }));
+  const requestLogout = async () => {
+    if (await confirmExit()) showLogin();
+  };
+
+  function openSession(displayName) {
+    const course = new CourseService(level, progress, displayName.toLowerCase());
+    const nameTag = () => el("span", { textContent: `👤 ${displayName}` });
+    const showLevel = () => {
+      goBack = requestLogout;
+      userBar.replaceChildren(nameTag(), button(bi("Salir", "Log out"), requestLogout));
+      render(levelView({ level, overview: course.overview(), onOpen: showTopic }));
+    };
     const showTopic = (topicId) => {
       const { topic, unlocked } = course.status(topicId);
       if (!unlocked) return report("Primero aprueba los temas anteriores.");
+      goBack = showLevel;
+      userBar.replaceChildren(nameTag());
       return render(topicView({ topic, course, speech, report, pronounce, onBack: showLevel }));
     };
-    userBar.replaceChildren(el("span", { textContent: `👤 ${username}` }), button(bi("Salir", "Log out"), showLogin));
+    theme.enable();
+    guard.enable();
     showLevel();
   }
 

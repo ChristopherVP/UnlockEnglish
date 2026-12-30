@@ -33,8 +33,9 @@ class AuthService {
     const hash = await hashSecret(data.password, salt);
     const answerHash = await hashSecret(normalizeAnswer(data.answer), salt);
     this.ensureUnique(username, data.cedula);
-    this.users.add({ username, cedula: data.cedula, fullName: data.fullName.trim(), question: data.question, salt, hash, answerHash });
-    return username;
+    const displayName = data.username.trim();
+    this.users.add({ username, displayName, cedula: data.cedula, fullName: data.fullName.trim(), question: data.question, salt, hash, answerHash });
+    return displayName;
   }
 
   ensureUnique(username, cedula) {
@@ -48,7 +49,7 @@ class AuthService {
     if (!user || (await hashSecret(password, user.salt)) !== user.hash) {
       throw new Error("Usuario o contraseña incorrectos.");
     }
-    return name;
+    return user.displayName ?? username.trim();
   }
 
   findAccount(cedula) {

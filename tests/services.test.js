@@ -15,12 +15,12 @@ test("registra, ingresa y rechaza una contraseña mala", async () => {
   await auth.register(data);
   await assert.rejects(auth.register(data), /usuario ya existe/);
   await assert.rejects(auth.register({ ...data, username: "otra" }), /cédula ya tiene/);
-  assert.equal(await auth.login("ana_1", "secreto1"), "ana_1");
+  assert.equal(await auth.login("ana_1", "secreto1"), "Ana_1");
   await assert.rejects(auth.login("ana_1", "otra-clave"));
   const reset = { cedula: data.cedula, password: "nueva1234", repeat: "nueva1234" };
   await assert.rejects(auth.resetPassword({ ...reset, answer: "mal" }));
   await auth.resetPassword({ ...reset, answer: " firulais " });
-  assert.equal(await auth.login("ana_1", "nueva1234"), "ana_1");
+  assert.equal(await auth.login("ANA_1", "nueva1234"), "Ana_1");
 });
 
 test("conserva la mejor nota y bloquea temas cerrados", () => {

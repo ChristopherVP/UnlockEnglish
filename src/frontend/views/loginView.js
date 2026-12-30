@@ -21,6 +21,16 @@ function cedulaInput() {
   return control;
 }
 
+function lettersOnly(control, forbidden) {
+  const clean = () => {
+    const value = control.value.normalize("NFC").replace(forbidden, "").replace(/ {2,}/g, " ");
+    if (value !== control.value) control.value = value;
+  };
+  control.addEventListener("input", (event) => { if (!event.isComposing) clean(); });
+  control.addEventListener("compositionend", clean);
+  return control;
+}
+
 const passwordInput = (autocomplete) => input({ type: "password", autocomplete, maxLength: 64 });
 
 function showPasswords(...controls) {
@@ -29,7 +39,7 @@ function showPasswords(...controls) {
   return el("label", { className: "check" }, check, bi("Mostrar contraseña", "Show password"));
 }
 
-function form({ title, submitLabel, onSubmit }, ...children) {
+function form({ title, submitLabel, onSubmit, className = "" }, ...children) {
   const message = el("p", { className: "message", role: "alert" });
   const submit = el("button", { type: "submit", className: "primary" }, submitLabel);
   const handle = async (event) => {
@@ -44,7 +54,7 @@ function form({ title, submitLabel, onSubmit }, ...children) {
       submit.disabled = false;
     }
   };
-  return el("form", { onsubmit: handle }, el("h2", {}, title), ...children, message, submit);
+  return el("form", { className, onsubmit: handle }, el("h2", {}, title), ...children, message, submit);
 }
 
 function signInForm({ auth, onSuccess, show }, notice) {
@@ -67,8 +77,8 @@ function signInForm({ auth, onSuccess, show }, notice) {
 function registerForm({ auth, onSuccess, show }) {
   const controls = {
     cedula: cedulaInput(),
-    username: input({ autocomplete: "username", maxLength: 20 }),
-    fullName: input({ autocomplete: "name", maxLength: 80 }),
+    username: lettersOnly(input({ autocomplete: "username", maxLength: 20 }), /[^A-Za-z0-9_]/g),
+    fullName: lettersOnly(input({ autocomplete: "name", maxLength: 50 }), /[^\p{L}\p{M} ]/gu),
     password: passwordInput("new-password"),
     repeat: passwordInput("new-password"),
     question: el("select", {}, ...QUESTIONS.map((text) => el("option", { value: text }, text))),
@@ -77,12 +87,12 @@ function registerForm({ auth, onSuccess, show }) {
   const values = () => Object.fromEntries(Object.entries(controls).map(([key, control]) => [key, control.value]));
   return form({
     title: bi("Crear cuenta", "Create account"), submitLabel: bi("Crear cuenta", "Create account"),
-    onSubmit: async () => onSuccess(await auth.register(values())),
+    onSubmit: async () => onSuccess(await auth.register(values())), className: "register",
   },
     field("Cédula", "ID number", controls.cedula),
     field("Usuario", "Username", controls.username),
     field("Apellidos y nombres", "Full name", controls.fullName),
-    field("Contraseña (mín. 8, letras y números)", "Password (8+, letters and numbers)", controls.password),
+    field("Contraseña (8+, con números)", "Password (8+, with numbers)", controls.password),
     field("Repetir contraseña", "Repeat password", controls.repeat),
     showPasswords(controls.password, controls.repeat),
     field("Pregunta de seguridad", "Security question", controls.question),
