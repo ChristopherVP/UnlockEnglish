@@ -1,0 +1,65 @@
+"use strict";
+window.App = window.App || {};
+
+(() => {
+const { JsonStore } = window.App;
+const { ProgressRepository } = window.App;
+const { UserRepository } = window.App;
+const { AuthService } = window.App;
+const { CourseService } = window.App;
+const { levels } = window.App;
+const { pronounce } = window.App;
+const { button, el } = window.App;
+const { SpeechService } = window.App;
+const { levelView } = window.App;
+const { loginView } = window.App;
+const { topicView } = window.App;
+
+/* Punto de composición: aquí se crean las dependencias y se conectan. */
+
+const app = document.getElementById("app");
+const userBar = document.getElementById("user-bar");
+const alertBox = document.getElementById("alert");
+
+function report(message) {
+  alertBox.textContent = message;
+  alertBox.hidden = false;
+}
+
+function render(view) {
+  alertBox.hidden = true;
+  app.replaceChildren(view);
+  window.scrollTo(0, 0);
+}
+
+function start() {
+  const store = new JsonStore(window.localStorage);
+  const auth = new AuthService(new UserRepository(store));
+  const progress = new ProgressRepository(store);
+  const speech = new SpeechService(window);
+  const [level] = levels;
+
+  const showLogin = () => {
+    userBar.replaceChildren();
+    render(loginView({ auth, onSuccess: openSession }));
+  };
+
+  function openSession(username) {
+    const course = new CourseService(level, progress, username);
+    const showLevel = () => render(levelView({ level, overview: course.overview(), onOpen: showTopic }));
+    const showTopic = (topicId) => {
+      const { topic, unlocked } = course.status(topicId);
+      if (!unlocked) return report("Primero aprueba los temas anteriores.");
+      return render(topicView({ topic, course, speech, report, pronounce, onBack: showLevel }));
+    };
+    userBar.replaceChildren(el("span", { textContent: `👤 ${username}` }), button("Salir", showLogin));
+    showLevel();
+  }
+
+  showLogin();
+}
+
+window.addEventListener("error", (event) => report(`Error: ${event.message}`));
+window.addEventListener("unhandledrejection", (event) => report(`Error: ${event.reason?.message ?? event.reason}`));
+start();
+})();

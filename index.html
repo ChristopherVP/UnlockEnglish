@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Peldaño English</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header>
+    <h1>Peldaño English</h1>
+    <div id="user-bar" class="actions"></div>
+  </header>
+  <p id="alert" role="alert" hidden></p>
+  <main id="app"></main>
+  <!-- El orden importa: cada archivo usa los anteriores. -->
+  <script src="src/backend/repositories/jsonStore.js"></script>
+  <script src="src/backend/repositories/progressRepository.js"></script>
+  <script src="src/backend/repositories/userRepository.js"></script>
+  <script src="src/backend/services/authService.js"></script>
+  <script src="src/backend/domain/unlockRules.js"></script>
+  <script src="src/backend/services/courseService.js"></script>
+  <script src="src/content/createTopic.js"></script>
+  <script src="src/content/levels/a1/topics/01-pronombres.js"></script>
+  <script src="src/content/levels/a1/topics/02-tobe.js"></script>
+  <script src="src/content/levels/a1/topics/03-articulos.js"></script>
+  <script src="src/content/levels/a1/topics/04-plurales.js"></script>
+  <script src="src/content/levels/a1/topics/05-have.js"></script>
+  <script src="src/content/levels/a1/topics/06-negativas.js"></script>
+  <script src="src/content/levels/a1/topics/07-preguntas.js"></script>
+  <script src="src/content/levels/a1/topics/08-presente.js"></script>
+  <script src="src/content/levels/a1/index.js"></script>
+  <script src="src/content/levels/index.js"></script>
+  <script src="src/content/pronunciation.js"></script>
+  <script src="src/frontend/components/dom.js"></script>
+  <script src="src/frontend/services/speech.js"></script>
+  <script src="src/frontend/views/levelView.js"></script>
+  <script src="src/frontend/views/loginView.js"></script>
+  <script src="src/backend/domain/grading.js"></script>
+  <script src="src/backend/domain/text.js"></script>
+  <script src="src/frontend/components/audioButtons.js"></script>
+  <script src="src/frontend/tasks/questions.js"></script>
+  <script src="src/frontend/tasks/sample.js"></script>
+  <script src="src/frontend/tasks/quizTask.js"></script>
+  <script src="src/frontend/tasks/speakingTask.js"></script>
+  <script src="src/frontend/views/theoryView.js"></script>
+  <script src="src/frontend/views/topicView.js"></script>
+  <script src="src/main.js"></script>
+</body>
+</html>
