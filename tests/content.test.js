@@ -2,15 +2,21 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { loadApp } from "./loadApp.js";
 
-const { levels } = loadApp();
+const { levels, dictionary, wordsIn } = loadApp();
+const known = new Set();
 
 for (const topic of levels[0].topics) {
-  test(`contenido válido: ${topic.title}`, () => {
-    assert.ok(topic.examples.length >= 10 && topic.vocabulary.length >= 10);
-    for (const list of Object.values(topic.tasks)) assert.ok(list.length >= 10);
-    for (const item of topic.tasks.error) assert.ok(item.wrongIndex >= 0 && item.correction);
-    for (const item of topic.tasks.choice) assert.equal(new Set(item.options).size, item.options.length);
-    for (const item of topic.tasks.truefalse) assert.ok(item.explanation);
-    for (const item of topic.tasks.fill) assert.ok(item.answers?.[0]);
+  topic.vocabulary.forEach(({ en }) => known.add(en));
+  const heard = [...topic.sentences.flatMap((item) => wordsIn(item.en)), ...topic.spellWords];
+
+  test(`contenido válido: ${topic.title[0]}`, () => {
+    assert.ok(topic.sentences.length >= 10);
+    for (const item of topic.sentences) {
+      assert.ok(item.es && item.answer);
+      assert.ok(item.wrong.length >= 2 && !item.wrong.includes(item.answer));
+    }
   });
+
+  const unknown = heard.filter((word) => !known.has(word) || !dictionary[word]);
+  test(`solo usa palabras ya enseñadas: ${topic.title[0]}`, () => assert.equal(unknown.join(", "), ""));
 }
