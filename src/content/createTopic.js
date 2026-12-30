@@ -2,31 +2,27 @@
 window.App = window.App || {};
 
 (() => {
-/** Convierte el texto "a~b" de cada tema en objetos. Separa el formato del resto de la app. */
-const rows = (block) => block.trim().split("\n").map((line) => line.split("~"));
-const pairs = (block) => rows(block).map(([en, es]) => ({ en, es }));
+const wordsIn = (text) => (text.match(/[A-Za-z']+/g) ?? []).map((word) => word.toLowerCase());
 
-const parsers = {
-  fill: ([question, answers]) => ({ question, answers: answers.split("|") }),
-  truefalse: ([statement, answer, explanation]) =>
-    ({ statement, answer: answer === "V" ? "Verdadero" : "Falso", explanation }),
-  choice: ([question, ...options]) => ({ question, options }),
-  error: ([sentence, correction]) => {
-    const words = sentence.split(" ");
-    const wrongIndex = words.findIndex((word) => word.includes("*"));
-    return { words: words.map((word) => word.replaceAll("*", "")), wrongIndex, correction };
-  },
-};
+function parseSentence(line) {
+  const [marked, es, wrong] = line.trim().split("~");
+  const [, before, answer, after] = marked.match(/^(.*)\[(.+)\](.*)$/);
+  return Object.freeze({ en: `${before}${answer}${after}`, es, before, answer, after, wrong: wrong.split(",") });
+}
 
-function createTopic({ id, title, theory, examples, vocabulary, tasks }) {
-  const parsed = Object.entries(tasks).map(([task, block]) => [task, rows(block).map(parsers[task])]);
-  return Object.freeze({
-    id, title, theory,
-    examples: pairs(examples),
-    vocabulary: pairs(vocabulary),
-    tasks: Object.fromEntries(parsed),
+/** Crea los temas en orden. El vocabulario de cada uno son las palabras que aparecen por primera vez. */
+function createTopics(sources, dictionary) {
+  const known = new Set();
+  return sources.map(({ id, title, theory, sentences, spell = "" }) => {
+    const parsed = sentences.trim().split("\n").map(parseSentence);
+    const spellWords = spell ? spell.split(" ") : [];
+    const words = [...new Set([...parsed.flatMap((item) => wordsIn(item.en)), ...spellWords])];
+    const fresh = words.filter((word) => !known.has(word));
+    fresh.forEach((word) => known.add(word));
+    const vocabulary = fresh.map((word) => ({ en: word, es: dictionary[word][0] }));
+    return Object.freeze({ id, title, theory, sentences: parsed, vocabulary, spellWords });
   });
 }
 
-Object.assign(window.App, { createTopic });
+Object.assign(window.App, { wordsIn, createTopics });
 })();

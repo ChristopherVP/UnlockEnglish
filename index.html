@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" data-lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Peldaño English</title>
+  <title>UnlockEnglish</title>
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+  <button type="button" id="lang-toggle"></button>
   <header>
-    <h1>Peldaño English</h1>
+    <h1>UnlockEnglish</h1>
     <div id="user-bar" class="actions"></div>
   </header>
   <p id="alert" role="alert" hidden></p>
@@ -17,21 +18,50 @@
   <script src="src/backend/repositories/jsonStore.js"></script>
   <script src="src/backend/repositories/progressRepository.js"></script>
   <script src="src/backend/repositories/userRepository.js"></script>
-  <script src="src/backend/services/authService.js"></script>
-  <script src="src/backend/domain/unlockRules.js"></script>
-  <script src="src/backend/services/courseService.js"></script>
+  <script src="src/content/dictionary.js"></script>
+  <script src="src/content/levels/a1/topics/01-alfabeto.js"></script>
+  <script src="src/content/levels/a1/topics/02-saludos.js"></script>
+  <script src="src/content/levels/a1/topics/03-pronombres.js"></script>
+  <script src="src/content/levels/a1/topics/04-tobe.js"></script>
+  <script src="src/content/levels/a1/topics/05-negativas.js"></script>
+  <script src="src/content/levels/a1/topics/06-preguntas.js"></script>
+  <script src="src/content/levels/a1/topics/07-contracciones.js"></script>
+  <script src="src/content/levels/a1/topics/08-numeros.js"></script>
+  <script src="src/content/levels/a1/topics/09-fechas.js"></script>
+  <script src="src/content/levels/a1/topics/10-hora.js"></script>
+  <script src="src/content/levels/a1/topics/11-articulos.js"></script>
+  <script src="src/content/levels/a1/topics/12-plurales.js"></script>
+  <script src="src/content/levels/a1/topics/13-paises.js"></script>
+  <script src="src/content/levels/a1/topics/14-familia.js"></script>
+  <script src="src/content/levels/a1/topics/15-posesivos.js"></script>
+  <script src="src/content/levels/a1/topics/16-adjetivos.js"></script>
+  <script src="src/content/levels/a1/topics/17-demostrativos.js"></script>
+  <script src="src/content/levels/a1/topics/18-have.js"></script>
+  <script src="src/content/levels/a1/topics/19-profesiones.js"></script>
+  <script src="src/content/levels/a1/topics/20-objetos.js"></script>
+  <script src="src/content/levels/a1/topics/21-interrogativas.js"></script>
+  <script src="src/content/levels/a1/topics/22-casa.js"></script>
+  <script src="src/content/levels/a1/topics/23-prep-lugar.js"></script>
+  <script src="src/content/levels/a1/topics/24-presente.js"></script>
+  <script src="src/content/levels/a1/topics/25-presente-neg.js"></script>
+  <script src="src/content/levels/a1/topics/26-rutinas.js"></script>
+  <script src="src/content/levels/a1/topics/27-prep-tiempo.js"></script>
+  <script src="src/content/levels/a1/topics/28-imperativos.js"></script>
+  <script src="src/content/levels/a1/topics/29-can.js"></script>
+  <script src="src/content/levels/a1/topics/30-gustos.js"></script>
+  <script src="src/content/levels/a1/topics/31-conectores.js"></script>
+  <script src="src/content/levels/a1/topics/32-comida.js"></script>
+  <script src="src/content/levels/a1/topics/33-ropa-clima.js"></script>
+  <script src="src/content/levels/a1/topics/34-ciudad.js"></script>
+  <script src="src/content/levels/a1/topics/35-evaluacion.js"></script>
   <script src="src/content/createTopic.js"></script>
-  <script src="src/content/levels/a1/topics/01-pronombres.js"></script>
-  <script src="src/content/levels/a1/topics/02-tobe.js"></script>
-  <script src="src/content/levels/a1/topics/03-articulos.js"></script>
-  <script src="src/content/levels/a1/topics/04-plurales.js"></script>
-  <script src="src/content/levels/a1/topics/05-have.js"></script>
-  <script src="src/content/levels/a1/topics/06-negativas.js"></script>
-  <script src="src/content/levels/a1/topics/07-preguntas.js"></script>
-  <script src="src/content/levels/a1/topics/08-presente.js"></script>
   <script src="src/content/levels/a1/index.js"></script>
   <script src="src/content/levels/index.js"></script>
   <script src="src/content/pronunciation.js"></script>
+  <script src="src/backend/services/authService.js"></script>
+  <script src="src/backend/domain/unlockRules.js"></script>
+  <script src="src/backend/services/courseService.js"></script>
+  <script src="src/frontend/i18n.js"></script>
   <script src="src/frontend/components/dom.js"></script>
   <script src="src/frontend/services/speech.js"></script>
   <script src="src/frontend/views/levelView.js"></script>
@@ -44,6 +74,7 @@
   <script src="src/frontend/tasks/quizTask.js"></script>
   <script src="src/frontend/tasks/speakingTask.js"></script>
   <script src="src/frontend/views/theoryView.js"></script>
+  <script src="src/frontend/tasks/writingTask.js"></script>
   <script src="src/frontend/views/topicView.js"></script>
   <script src="src/main.js"></script>
 </body>

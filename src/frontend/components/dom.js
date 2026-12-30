@@ -9,7 +9,7 @@ function el(tag, properties = {}, ...children) {
 }
 
 const button = (label, onClick, properties = {}) =>
-  el("button", { type: "button", textContent: label, onclick: onClick, ...properties });
+  el("button", { type: "button", onclick: onClick, ...properties }, label);
 
 function table([head, ...rows]) {
   const toRow = (cells, tag) => el("tr", {}, ...cells.map((cell) => el(tag, {}, cell)));

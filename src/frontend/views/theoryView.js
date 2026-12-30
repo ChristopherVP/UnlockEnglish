@@ -4,24 +4,28 @@ window.App = window.App || {};
 (() => {
 const { audioButtons } = window.App;
 const { el, table } = window.App;
+const { bi } = window.App;
 
-function theoryBlock({ type, value }) {
-  if (type === "table") return table(value);
-  const tag = type === "h" ? "h4" : "p";
-  return el(tag, { textContent: type === "tip" ? `• ${value}` : value });
+const text = ([es, en = es], prefix = "") => (es === en ? `${prefix}${es}` : bi(`${prefix}${es}`, `${prefix}${en}`));
+
+function theoryBlock(block) {
+  if (block.type === "table") return table(block.rows.map((row) => row.map((cell) => text(cell))));
+  return el(block.type === "h" ? "h4" : "p", {}, text(block.text));
 }
 
-function phraseTable(title, phrases, { speech, report, pronounce }) {
-  const rows = phrases.map(({ en, es }) => [en, pronounce(en), es, audioButtons(speech, en, report)]);
-  return el("details", { open: true }, el("summary", { textContent: `${title} (${phrases.length})` }),
-    table([["Inglés", "Pronunciación", "Español", "Audio"], ...rows]));
+function section(title, count, content) {
+  return el("details", { open: true }, el("summary", {}, title, ` (${count})`), content);
 }
 
-function theoryView(topic, tools) {
+function theoryView(topic, { speech, report, pronounce }) {
+  const phraseTable = (phrases) => table([
+    [bi("Inglés", "English"), bi("Pronunciación", "Pronunciation"), bi("Español", "Spanish"), "Audio"],
+    ...phrases.map(({ en, es }) => [en, pronounce(en), es, audioButtons(speech, en, report)]),
+  ]);
   return el("article", {},
     ...topic.theory.map(theoryBlock),
-    phraseTable("Ejemplos", topic.examples, tools),
-    phraseTable("Vocabulario", topic.vocabulary, tools));
+    section(bi("Ejemplos", "Examples"), topic.sentences.length, phraseTable(topic.sentences)),
+    section(bi("Palabras nuevas", "New words"), topic.vocabulary.length, phraseTable(topic.vocabulary)));
 }
 
 Object.assign(window.App, { theoryView });

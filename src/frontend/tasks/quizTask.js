@@ -5,46 +5,53 @@ window.App = window.App || {};
 const { toScore } = window.App;
 const { PASSING_SCORE } = window.App;
 const { button, el } = window.App;
+const { bi, errorText } = window.App;
 const { questionFactories } = window.App;
 const { sample, shuffle } = window.App;
 
+const pick = (items) => items[Math.floor(Math.random() * items.length)];
+
 /** Cuestionario calificado sobre 100. Cada intento mezcla las preguntas. */
-function quizTask({ taskId, items, speech, report, onScore }) {
+function quizTask({ taskId, topic, speech, report, onScore }) {
   const container = el("div");
+  const tools = { speech, report, shuffle, pick };
 
   function start() {
-    const questions = sample(items).map((item) =>
-      questionFactories[taskId](item, { speech, report, shuffle }));
+    const questions = sample(questionFactories[taskId](topic, tools)).map((create) => create());
     const feedbacks = questions.map(() => el("p", { className: "feedback" }));
     const result = el("p", { className: "result", role: "status" });
-    const submit = el("button", { type: "submit", textContent: "Calificar" });
+    const submit = el("button", { type: "submit" }, bi("Calificar", "Grade"));
 
     const grade = (event) => {
       event.preventDefault();
       const pending = questions.filter((question) => !question.isAnswered()).length;
       if (pending > 0) {
-        result.textContent = `Te faltan ${pending} preguntas.`;
+        result.replaceChildren(bi(`Te faltan ${pending} preguntas.`, `${pending} questions left.`));
         return;
       }
       const results = questions.map((question) => question.check());
       results.forEach((correct, i) => {
-        feedbacks[i].textContent = correct ? "✔ Correcto" : `✘ Respuesta: ${questions[i].solution}`;
+        feedbacks[i].replaceChildren(correct
+          ? bi("✔ Correcto", "✔ Correct")
+          : bi(`✘ Respuesta: ${questions[i].solution}`, `✘ Answer: ${questions[i].solution}`));
       });
       const score = toScore(results);
       try {
         onScore(score);
       } catch (error) {
-        report(error.message);
+        result.replaceChildren(errorText(error.message));
         return;
       }
       submit.disabled = true;
-      result.textContent = `Nota: ${score}/100. ${score >= PASSING_SCORE ? "¡Aprobado!" : "Necesitas 70."}`;
+      const passed = score >= PASSING_SCORE;
+      result.replaceChildren(bi(`Nota: ${score}/100. ${passed ? "¡Aprobado!" : "Necesitas 70."}`,
+        `Score: ${score}/100. ${passed ? "Passed!" : "You need 70."}`));
     };
 
     const list = questions.map((question, i) => el("li", {}, question.element, feedbacks[i]));
     container.replaceChildren(el("form", { onsubmit: grade, noValidate: true },
       el("ol", { className: "cards" }, ...list),
-      el("div", { className: "actions" }, submit, button("Volver a intentar", start)),
+      el("div", { className: "actions" }, submit, button(bi("Volver a intentar", "Try again"), start)),
       result));
   }
 

@@ -2,6 +2,7 @@
 window.App = window.App || {};
 
 (() => {
+// El prefijo "peldano." se conserva para no borrar las cuentas ya creadas.
 const KEY = "peldano.users";
 
 class UserRepository {

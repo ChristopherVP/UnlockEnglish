@@ -4,53 +4,59 @@ window.App = window.App || {};
 (() => {
 const { PASSING_SCORE, REQUIRED_TASKS } = window.App;
 const { button, el } = window.App;
+const { bi } = window.App;
 const { quizTask } = window.App;
 const { speakingTask } = window.App;
+const { writingTask } = window.App;
 const { theoryView } = window.App;
 
 const TASK_LABELS = {
-  fill: "Completar", truefalse: "Verdadero o falso", choice: "Opción múltiple",
-  error: "Encontrar el error", listening: "Listening", speaking: "Hablar (opcional)",
+  fill: ["Completar", "Fill in"], truefalse: ["Verdadero o falso", "True or false"],
+  choice: ["Opción múltiple", "Multiple choice"], error: ["Encontrar el error", "Find the mistake"],
+  listening: ["Listening", "Listening"], speaking: ["Hablar (opcional)", "Speaking (optional)"],
 };
+const WRITING = ["Writing (opcional)", "Writing (optional)"];
+const EXTRA_TASKS = { speaking: speakingTask, writing: writingTask };
 
 function topicView({ topic, course, speech, report, pronounce, onBack }) {
+  const labels = topic.id === "evaluacion" ? { ...TASK_LABELS, writing: WRITING } : TASK_LABELS;
+  const taskIds = Object.keys(labels);
   const summary = el("p", { className: "result", role: "status" });
   const panel = el("div", { role: "tabpanel", hidden: true });
-  const toggle = button("Ocultar tarea", () => setVisible(panel.hidden), { hidden: true });
+  const toggle = button("", () => setVisible(panel.hidden), { hidden: true });
 
   function setVisible(visible) {
     panel.hidden = !visible;
-    toggle.textContent = visible ? "Ocultar tarea" : "Mostrar tarea";
+    toggle.replaceChildren(visible ? bi("Ocultar tarea", "Hide task") : bi("Mostrar tarea", "Show task"));
   }
 
-  const tabs = Object.keys(TASK_LABELS).map((taskId) =>
-    button(TASK_LABELS[taskId], () => openTask(taskId), { role: "tab", ariaSelected: "false" }));
+  const tabs = taskIds.map((taskId) => button("", () => openTask(taskId), { role: "tab", ariaSelected: "false" }));
 
   function refresh() {
     const scores = course.taskScores(topic.id);
-    Object.keys(TASK_LABELS).forEach((taskId, i) => {
-      const score = scores[taskId];
-      tabs[i].textContent = score === undefined ? TASK_LABELS[taskId] : `${TASK_LABELS[taskId]} · ${score}`;
+    taskIds.forEach((taskId, i) => {
+      const suffix = scores[taskId] === undefined ? "" : ` · ${scores[taskId]}`;
+      tabs[i].replaceChildren(bi(...labels[taskId].map((label) => label + suffix)));
     });
     const { score, passed } = course.status(topic.id);
     const done = REQUIRED_TASKS.filter((task) => scores[task] !== undefined).length;
-    summary.textContent = passed
-      ? `Tema aprobado con ${score}/100. Ya se desbloqueó el siguiente.`
-      : `Nota: ${score}/100 · Tareas: ${done}/${REQUIRED_TASKS.length} · Aprueba con ${PASSING_SCORE}.`;
+    summary.replaceChildren(passed
+      ? bi(`Tema aprobado con ${score}/100. Ya se desbloqueó el siguiente.`, `Topic passed with ${score}/100. The next one is unlocked.`)
+      : bi(`Nota: ${score}/100 · Tareas: ${done}/${REQUIRED_TASKS.length} · Aprueba con ${PASSING_SCORE}.`,
+        `Score: ${score}/100 · Tasks: ${done}/${REQUIRED_TASKS.length} · Pass with ${PASSING_SCORE}.`));
   }
 
   function createTask(taskId) {
-    if (taskId === "speaking") return speakingTask({ items: topic.examples, speech, report });
-    const items = taskId === "listening" ? topic.examples : topic.tasks[taskId];
     const onScore = (score) => {
       course.recordScore(topic.id, taskId, score);
       refresh();
     };
-    return quizTask({ taskId, items, speech, report, onScore });
+    const create = EXTRA_TASKS[taskId] ?? quizTask;
+    return create({ taskId, topic, speech, report, onScore });
   }
 
   function openTask(taskId) {
-    tabs.forEach((tab, i) => tab.setAttribute("aria-selected", String(Object.keys(TASK_LABELS)[i] === taskId)));
+    tabs.forEach((tab, i) => tab.setAttribute("aria-selected", String(taskIds[i] === taskId)));
     panel.replaceChildren(createTask(taskId));
     toggle.hidden = false;
     setVisible(true);
@@ -58,11 +64,11 @@ function topicView({ topic, course, speech, report, pronounce, onBack }) {
 
   refresh();
   return el("section", {},
-    button("← Temas", onBack),
-    el("h2", { textContent: topic.title }),
+    button(bi("← Temas", "← Topics"), onBack),
+    el("h2", {}, bi(...topic.title)),
     summary,
     theoryView(topic, { speech, report, pronounce }),
-    el("h3", { textContent: "Tareas" }),
+    el("h3", {}, bi("Tareas", "Tasks")),
     el("div", { role: "tablist", className: "actions" }, ...tabs),
     toggle,
     panel);

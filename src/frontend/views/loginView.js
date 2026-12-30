@@ -3,6 +3,7 @@ window.App = window.App || {};
 
 (() => {
 const { button, el } = window.App;
+const { bi, errorText } = window.App;
 
 function loginView({ auth, onSuccess }) {
   const username = el("input", { type: "text", autocomplete: "username", required: true, maxLength: 20 });
@@ -13,19 +14,18 @@ function loginView({ auth, onSuccess }) {
     try {
       onSuccess(await auth[action](username.value, password.value));
     } catch (error) {
-      message.textContent = error.message;
+      message.replaceChildren(errorText(error.message));
     }
   };
 
-  const form = el("form", { className: "login", onsubmit: (event) => { event.preventDefault(); submit("login"); } },
-    el("h2", { textContent: "Ingresar" }),
-    el("label", {}, "Usuario", username),
-    el("label", {}, "Contraseña", password),
+  return el("form", { className: "login", onsubmit: (event) => { event.preventDefault(); submit("login"); } },
+    el("h2", {}, bi("Ingresar", "Sign in")),
+    el("label", {}, bi("Usuario", "Username"), username),
+    el("label", {}, bi("Contraseña", "Password"), password),
     el("div", { className: "actions" },
-      el("button", { type: "submit", textContent: "Entrar" }),
-      button("Crear cuenta", () => submit("register"))),
+      el("button", { type: "submit" }, bi("Entrar", "Log in")),
+      button(bi("Crear cuenta", "Create account"), () => submit("register"))),
     message);
-  return form;
 }
 
 Object.assign(window.App, { loginView });

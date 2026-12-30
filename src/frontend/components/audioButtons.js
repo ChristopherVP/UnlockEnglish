@@ -3,6 +3,7 @@ window.App = window.App || {};
 
 (() => {
 const { button, el } = window.App;
+const { bi } = window.App;
 
 function audioButtons(speech, text, report) {
   const play = (rate) => () => {
@@ -13,8 +14,8 @@ function audioButtons(speech, text, report) {
     }
   };
   return el("span", { className: "actions" },
-    button("🔊 Escuchar", play(0.9)),
-    button("🐢 Lento", play(0.55)));
+    button(bi("🔊 Escuchar", "🔊 Listen"), play(0.9)),
+    button(bi("🐢 Lento", "🐢 Slow"), play(0.55)));
 }
 
 Object.assign(window.App, { audioButtons });

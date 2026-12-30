@@ -14,6 +14,7 @@ const { SpeechService } = window.App;
 const { levelView } = window.App;
 const { loginView } = window.App;
 const { topicView } = window.App;
+const { bi, errorText, initLanguageToggle } = window.App;
 
 /* Punto de composición: aquí se crean las dependencias y se conectan. */
 
@@ -22,7 +23,7 @@ const userBar = document.getElementById("user-bar");
 const alertBox = document.getElementById("alert");
 
 function report(message) {
-  alertBox.textContent = message;
+  alertBox.replaceChildren(errorText(message));
   alertBox.hidden = false;
 }
 
@@ -52,10 +53,11 @@ function start() {
       if (!unlocked) return report("Primero aprueba los temas anteriores.");
       return render(topicView({ topic, course, speech, report, pronounce, onBack: showLevel }));
     };
-    userBar.replaceChildren(el("span", { textContent: `👤 ${username}` }), button("Salir", showLogin));
+    userBar.replaceChildren(el("span", { textContent: `👤 ${username}` }), button(bi("Salir", "Log out"), showLogin));
     showLevel();
   }
 
+  initLanguageToggle(document.getElementById("lang-toggle"));
   showLogin();
 }
 
