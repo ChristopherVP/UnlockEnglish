@@ -11,7 +11,7 @@ class SpeechService {
   speak(text, rate, onError) {
     const { speechSynthesis, SpeechSynthesisUtterance } = this.browser;
     if (!speechSynthesis) throw new Error("Tu navegador no permite audio. Usa Chrome o Edge.");
-    const utterance = new SpeechSynthesisUtterance(text);
+    const utterance = new SpeechSynthesisUtterance(/^[a-z]$/.test(text) ? text.toUpperCase() : text);
     utterance.lang = "en-US";
     utterance.rate = rate;
     utterance.voice = speechSynthesis.getVoices().find((voice) => voice.lang.startsWith("en")) ?? null;

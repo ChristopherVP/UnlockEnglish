@@ -15,7 +15,16 @@ function bi(es, en) {
 
 const ERRORS_EN = {
   "Usuario: 3 a 20 letras, números o guion bajo.": "Username: 3 to 20 letters, numbers or underscore.",
-  "La contraseña necesita 6 caracteres o más.": "Password needs 6 characters or more.",
+  "La cédula no es válida.": "The ID number is not valid.",
+  "La contraseña necesita 8 caracteres o más, con letras y números.": "Password needs 8+ characters with letters and numbers.",
+  "Escribe tus apellidos y nombres, solo letras.": "Enter your full name, letters only.",
+  "Las contraseñas no coinciden.": "Passwords do not match.",
+  "Elige una pregunta de seguridad.": "Choose a security question.",
+  "Escribe la respuesta de seguridad.": "Enter the security answer.",
+  "Esa cédula ya tiene una cuenta.": "That ID already has an account.",
+  "No hay una cuenta con esa cédula.": "No account with that ID.",
+  "Demasiados intentos. Espera 5 minutos.": "Too many attempts. Wait 5 minutes.",
+  "La respuesta no es correcta.": "Wrong answer.",
   "Ese usuario ya existe.": "That user already exists.",
   "Usuario o contraseña incorrectos.": "Wrong username or password.",
   "Primero aprueba los temas anteriores.": "Pass the previous topics first.",

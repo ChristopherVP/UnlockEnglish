@@ -2,7 +2,6 @@
 window.App = window.App || {};
 
 (() => {
-// El prefijo "peldano." se conserva para no borrar las cuentas ya creadas.
 const KEY = "peldano.users";
 
 class UserRepository {
@@ -10,12 +9,24 @@ class UserRepository {
     this.store = store;
   }
 
+  all() {
+    return this.store.read(KEY, []);
+  }
+
   find(username) {
-    return this.store.read(KEY, []).find((user) => user.username === username) ?? null;
+    return this.all().find((user) => user.username === username) ?? null;
+  }
+
+  findByCedula(cedula) {
+    return this.all().find((user) => user.cedula === cedula) ?? null;
   }
 
   add(user) {
-    this.store.write(KEY, [...this.store.read(KEY, []), user]);
+    this.store.write(KEY, [...this.all(), user]);
+  }
+
+  update(changed) {
+    this.store.write(KEY, this.all().map((user) => (user.username === changed.username ? changed : user)));
   }
 }
 
