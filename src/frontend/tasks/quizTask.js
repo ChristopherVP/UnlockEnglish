@@ -12,7 +12,7 @@ const { sample, shuffle } = window.App;
 const pick = (items) => items[Math.floor(Math.random() * items.length)];
 
 /** Cuestionario calificado sobre 100. Cada intento mezcla las preguntas. */
-function quizTask({ taskId, topic, speech, report, onScore }) {
+function quizTask({ taskId, topic, speech, report, onScore, onMistakes }) {
   const container = el("div");
   const tools = { speech, report, shuffle, pick };
 
@@ -38,6 +38,7 @@ function quizTask({ taskId, topic, speech, report, onScore }) {
       const score = toScore(results);
       try {
         onScore(score);
+        onMistakes(questions.filter((_, i) => !results[i]).map((question) => question.review));
       } catch (error) {
         result.replaceChildren(errorText(error.message));
         return;

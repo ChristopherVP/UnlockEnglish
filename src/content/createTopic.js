@@ -11,8 +11,8 @@ function parseSentence(line) {
 }
 
 /** Crea los temas en orden. El vocabulario de cada uno son las palabras que aparecen por primera vez. */
-function createTopics(sources, dictionary) {
-  const known = new Set();
+function createTopics(sources, dictionary, learned = []) {
+  const known = new Set(learned);
   return sources.map(({ id, title, theory, sentences, spell = "" }) => {
     const parsed = sentences.trim().split("\n").map(parseSentence);
     const spellWords = spell ? spell.split(" ") : [];

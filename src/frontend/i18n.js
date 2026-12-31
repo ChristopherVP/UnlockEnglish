@@ -25,6 +25,7 @@ const ERRORS_EN = {
   "No se detecta ningún micrófono.": "No microphone detected.",
   "El reconocimiento de voz necesita internet.": "Speech recognition needs internet.",
   "No se pudo copiar el texto.": "Could not copy the text.",
+  "Termina la corrección pendiente antes de avanzar.": "Finish the pending review before moving on.",
   "La cédula no es válida.": "The ID number is not valid.",
   "La contraseña necesita 8 caracteres o más, con letras y números.": "Password needs 8+ characters with letters and numbers.",
   "Escribe tus apellidos y nombres, solo letras.": "Enter your full name, letters only.",

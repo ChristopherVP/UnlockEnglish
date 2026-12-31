@@ -5,7 +5,7 @@ window.App = window.App || {};
 const { PASSING_SCORE, REQUIRED_TASKS } = window.App;
 const { button, el } = window.App;
 const { bi } = window.App;
-const { quizTask } = window.App;
+const { quizTask, reviewTask } = window.App;
 const { speakingTask } = window.App;
 const { writingTask } = window.App;
 const { theoryView } = window.App;
@@ -18,19 +18,47 @@ const TASK_LABELS = {
 const WRITING = ["Escritura (opcional)", "Writing (optional)"];
 const EXTRA_TASKS = { speaking: speakingTask, writing: writingTask };
 
-function topicView({ topic, course, speech, report, pronounce, onBack }) {
+function topicView({ topic, course, review, speech, report, pronounce, onBack, focusReview = false }) {
   const labels = topic.id === "evaluacion" ? { ...TASK_LABELS, writing: WRITING } : TASK_LABELS;
   const taskIds = Object.keys(labels);
   const summary = el("p", { className: "result", role: "status" });
-  const panel = el("div", { role: "region", hidden: true });
-  const toggle = button("", () => setVisible(panel.hidden), { hidden: true });
+  const panels = taskIds.map(() => el("div", { role: "region", hidden: true }));
+  const tabs = taskIds.map((taskId, i) => button("", () => toggle(i), { ariaExpanded: "false" }));
+  const reviewPanel = el("div", { role: "region", hidden: true });
+  const reviewTab = button("", () => (reviewPanel.hidden ? openReview() : closeAll()), { ariaExpanded: "false" });
 
-  function setVisible(visible) {
-    panel.hidden = !visible;
-    toggle.replaceChildren(visible ? bi("Ocultar tarea", "Hide task") : bi("Mostrar tarea", "Show task"));
+  function show(tab, panel) {
+    closeAll();
+    panel.hidden = false;
+    tab.setAttribute("aria-expanded", "true");
   }
 
-  const tabs = taskIds.map((taskId) => button("", () => openTask(taskId), { ariaPressed: "false" }));
+  function closeAll() {
+    [...panels, reviewPanel].forEach((panel) => { panel.hidden = true; });
+    [...tabs, reviewTab].forEach((tab) => tab.setAttribute("aria-expanded", "false"));
+  }
+
+  function toggle(i) {
+    if (!panels[i].hidden) return closeAll();
+    if (!panels[i].hasChildNodes()) panels[i].append(createTask(taskIds[i]));
+    return show(tabs[i], panels[i]);
+  }
+
+  function refreshReview() {
+    const { items, pending } = review.get(topic.id);
+    const mark = pending ? " ⚠" : "";
+    reviewTab.disabled = items.length === 0;
+    reviewTab.replaceChildren(bi(`Corrección (${items.length})${mark}`, `Review (${items.length})${mark}`));
+  }
+
+  function openReview() {
+    const onComplete = () => {
+      review.complete(topic.id);
+      refreshReview();
+    };
+    reviewPanel.replaceChildren(reviewTask({ items: review.get(topic.id).items, speech, report, onComplete }));
+    show(reviewTab, reviewPanel);
+  }
 
   function refresh() {
     const scores = course.taskScores(topic.id);
@@ -52,27 +80,30 @@ function topicView({ topic, course, speech, report, pronounce, onBack }) {
       refresh();
     };
     const create = EXTRA_TASKS[taskId] ?? quizTask;
-    return create({ taskId, topic, speech, report, onScore });
-  }
-
-  function openTask(taskId) {
-    tabs.forEach((tab, i) => tab.setAttribute("aria-pressed", String(taskIds[i] === taskId)));
-    panel.replaceChildren(createTask(taskId));
-    toggle.hidden = false;
-    setVisible(true);
+    const onMistakes = (mistakes) => {
+      review.record(topic.id, mistakes);
+      refreshReview();
+    };
+    return create({ taskId, topic, speech, report, onScore, onMistakes });
   }
 
   refresh();
-  return el("section", {},
+  const view = el("section", {},
     button(bi("← Temas", "← Topics"), onBack),
     el("h2", {}, bi(...topic.title)),
     summary,
     theoryView(topic, { speech, report, pronounce }),
     el("details", { open: true, className: "tasks" },
       el("summary", {}, bi("Tareas", "Tasks"), ` (${taskIds.length})`),
-      el("ol", { className: "task-list" }, ...tabs.map((tab) => el("li", {}, tab)))),
-    toggle,
-    panel);
+      el("ol", { className: "task-list" },
+        ...tabs.map((tab, i) => el("li", {}, tab, panels[i])),
+        el("li", {}, reviewTab, reviewPanel))));
+  refreshReview();
+  if (focusReview) {
+    openReview();
+    setTimeout(() => reviewTab.scrollIntoView(), 0);
+  }
+  return view;
 }
 
 Object.assign(window.App, { topicView });

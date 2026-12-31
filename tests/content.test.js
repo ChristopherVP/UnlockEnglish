@@ -5,7 +5,7 @@ import { loadApp } from "./loadApp.js";
 const { levels, dictionary, wordsIn } = loadApp();
 const known = new Set();
 
-for (const topic of levels[0].topics) {
+for (const topic of levels.flatMap((level) => level.topics)) {
   topic.vocabulary.forEach(({ en }) => known.add(en));
   const heard = [...topic.sentences.flatMap((item) => wordsIn(item.en)), ...topic.spellWords];
 

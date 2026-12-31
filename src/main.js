@@ -15,7 +15,7 @@ const { levelView } = window.App;
 const { loginView } = window.App;
 const { topicView } = window.App;
 const { bi, errorText, initLanguageToggle } = window.App;
-const { homeView, createTranslator, TranslationService, confirmExit, createExitGuard, createThemeToggle } = window.App;
+const { ReviewService, homeView, createTranslator, TranslationService, confirmExit, createExitGuard, createThemeToggle } = window.App;
 
 /* Punto de composición: aquí se crean las dependencias y se conectan. */
 
@@ -39,7 +39,6 @@ function start() {
   const auth = new AuthService(new UserRepository(store));
   const progress = new ProgressRepository(store);
   const speech = new SpeechService(window);
-  const [level] = levels;
 
   const theme = createThemeToggle(document.getElementById("theme-toggle"));
   const translator = createTranslator({
@@ -63,24 +62,43 @@ function start() {
   };
 
   function openSession(displayName) {
-    const course = new CourseService(level, progress, displayName.toLowerCase());
+    const username = displayName.toLowerCase();
+    const review = new ReviewService(store, username);
+    const courses = new Map(levels.map((level) => [level.id, new CourseService(level, progress, username)]));
     const nameTag = () => el("span", { textContent: `👤 ${displayName}` });
+    const logoutButton = () => button(bi("Salir", "Log out"), requestLogout);
+    const summarize = () => {
+      let unlocked = true;
+      return levels.map((level) => {
+        const overview = courses.get(level.id).overview();
+        const passed = overview.filter((entry) => entry.passed).length;
+        const summary = { level, passed, total: overview.length, unlocked };
+        unlocked = unlocked && passed === overview.length && level.topics.every((topic) => !review.get(topic.id).pending);
+        return summary;
+      });
+    };
     const showHome = () => {
       goBack = requestLogout;
-      userBar.replaceChildren(nameTag(), button(bi("Salir", "Log out"), requestLogout));
-      render(homeView({ displayName, overview: course.overview(), onOpenLevel: showLevel }));
+      userBar.replaceChildren(nameTag(), logoutButton());
+      render(homeView({ displayName, summaries: summarize(), onOpenLevel: showLevel }));
     };
-    const showLevel = () => {
+    const showLevel = (level) => {
+      const course = courses.get(level.id);
+      const showTopic = (topicId, focusReview = false) => {
+        const { topic, unlocked } = course.status(topicId);
+        if (!unlocked) return report("Primero aprueba los temas anteriores.");
+        const blocker = review.blocking(level.topics, topicId);
+        if (blocker) {
+          showTopic(blocker.id, true);
+          return report("Termina la corrección pendiente antes de avanzar.");
+        }
+        goBack = () => showLevel(level);
+        userBar.replaceChildren(nameTag());
+        return render(topicView({ topic, course, review, speech, report, pronounce, focusReview, onBack: () => showLevel(level) }));
+      };
       goBack = showHome;
-      userBar.replaceChildren(nameTag(), button(bi("Salir", "Log out"), requestLogout));
+      userBar.replaceChildren(nameTag(), logoutButton());
       render(levelView({ level, overview: course.overview(), onOpen: showTopic, onBack: showHome }));
-    };
-    const showTopic = (topicId) => {
-      const { topic, unlocked } = course.status(topicId);
-      if (!unlocked) return report("Primero aprueba los temas anteriores.");
-      goBack = showLevel;
-      userBar.replaceChildren(nameTag());
-      return render(topicView({ topic, course, speech, report, pronounce, onBack: showLevel }));
     };
     theme.enable();
     translator.enable();
