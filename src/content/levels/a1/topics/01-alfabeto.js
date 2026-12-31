@@ -16,18 +16,18 @@ window.App.topicSources.push({
   ],
   // frase con [respuesta] ~ español ~ opciones incorrectas
   sentences: `
-A B [C] D~letras A, B, C, D~G,K
-E [F] G H~letras E, F, G, H~S,M
-[I] J K L~letras I, J, K, L~E,Y
-M N [O] P~letras M, N, O, P~U,Q
-Q R [S] T~letras Q, R, S, T~F,X
-U V [W] X~letras U, V, W, X~M,B
-W X Y [Z]~letras W, X, Y, Z~C,S
+A B [C] D~secuencia del abecedario~G,K
+E [F] G H~secuencia del abecedario~S,M
+[I] J K L~secuencia del abecedario~E,Y
+M N [O] P~secuencia del abecedario~U,Q
+Q R [S] T~secuencia del abecedario~F,X
+U V [W] X~secuencia del abecedario~M,B
+W X Y [Z]~secuencia del abecedario~C,S
 A [E] I O U~las vocales~I,Y
-C A [T]~letras de «gato» en inglés~D,B
-D O [G]~letras de «perro» en inglés~J,Q
-B O O [K]~letras de «libro» en inglés~Q,G
-P E [N]~letras de «bolígrafo» en inglés~M,H`,
+C A [T]~deletrea «gato» en inglés~D,B
+D O [G]~deletrea «perro» en inglés~J,Q
+B O O [K]~deletrea «libro» en inglés~Q,G
+P E [N]~deletrea «bolígrafo» en inglés~M,H`,
   spell: "cat dog book pen car house apple school name sun red blue",
 });
 })();

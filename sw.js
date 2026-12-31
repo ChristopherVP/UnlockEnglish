@@ -1,5 +1,5 @@
-const CACHE = "unlockenglish-v5";
-const STATIC = ["./", "index.html", "css/styles.css", "manifest.webmanifest", "assets/logo.svg", "assets/icon-192.png", "assets/icon-512.png"];
+const CACHE = "unlockenglish-v6";
+const STATIC = ["./", "index.html", "css/styles.css", "manifest.webmanifest", "assets/logo.svg", "assets/study.svg", "assets/talk.svg", "assets/icon-192.png", "assets/icon-512.png"];
 
 async function precache() {
   const html = await (await fetch("index.html", { cache: "reload" })).text();

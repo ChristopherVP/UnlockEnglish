@@ -5,7 +5,7 @@ window.App = window.App || {};
 const { button, el } = window.App;
 const { bi } = window.App;
 
-function levelView({ level, overview, onOpen }) {
+function levelView({ level, overview, onOpen, onBack }) {
   const passed = overview.filter((entry) => entry.passed).length;
   const cards = overview.map(({ topic, score, passed: isPassed, unlocked }, index) => {
     const state = isPassed ? bi(`✔ Aprobado · ${score}/100`, `✔ Passed · ${score}/100`)
@@ -17,6 +17,7 @@ function levelView({ level, overview, onOpen }) {
       button(label, () => onOpen(topic.id), { disabled: !unlocked }));
   });
   return el("section", {},
+    button(bi("← Inicio", "← Home"), onBack),
     el("h2", {}, bi(...level.title)),
     el("p", {}, bi(`Temas aprobados: ${passed} de ${overview.length}`, `Topics passed: ${passed} of ${overview.length}`)),
     el("progress", { max: overview.length, value: passed, ariaLabel: "Avance del nivel" }),

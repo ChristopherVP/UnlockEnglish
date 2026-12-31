@@ -15,6 +15,7 @@ class TranslationService {
     const clean = text.trim();
     if (!clean) throw new Error("Escribe o dicta un texto para traducir.");
     if (new TextEncoder().encode(clean).length > MAX_BYTES) throw new Error("El texto es demasiado largo.");
+    if (/^\p{L}$/u.test(clean)) return clean.toUpperCase();
     const entry = from === "en" ? dictionary[clean.toLowerCase()] : null;
     return entry ? entry[0] : this.translateOnline(clean, from, to);
   }

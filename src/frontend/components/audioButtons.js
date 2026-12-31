@@ -2,21 +2,46 @@
 window.App = window.App || {};
 
 (() => {
-const { button, el } = window.App;
-const { bi } = window.App;
+const { bi, button, el } = window.App;
+
+const waveform = () => el("span", { className: "wave", ariaHidden: "true" },
+  ...Array.from({ length: 16 }, (_, index) => el("i", { style: `--i:${index}` })));
 
 function audioButtons(speech, text, report) {
-  const play = (rate) => () => {
+  let slow = false;
+  const player = el("span", { className: "player" });
+  const finish = () => player.classList.remove("active");
+  const play = button("▶", () => {
     try {
-      speech.speak(text, rate, report);
+      speech.speak(text, slow ? 0.55 : 0.9, report, { onEnd: finish });
+      player.classList.add("active");
     } catch (error) {
       report(error.message);
     }
-  };
-  return el("span", { className: "actions" },
-    button(bi("🔊 Escuchar", "🔊 Listen"), play(0.9)),
-    button(bi("🐢 Lento", "🐢 Slow"), play(0.55)));
+  }, { className: "play", ariaLabel: "Reproducir / Play" });
+  const speed = button("🐢", () => {
+    slow = !slow;
+    speed.setAttribute("aria-pressed", String(slow));
+  }, { ariaPressed: "false", title: "Lento / Slow" });
+  player.append(play, waveform(), speed);
+  return player;
 }
 
-Object.assign(window.App, { audioButtons });
+function micIndicator() {
+  const label = el("span", {});
+  const view = el("div", { className: "mic", role: "status", hidden: true }, waveform(), label);
+  const update = (state, heard) => {
+    view.hidden = state === "off";
+    view.classList.toggle("active", state === "hearing");
+    label.replaceChildren(heard ? `«${heard}»` : state === "hearing"
+      ? bi("Te estoy oyendo…", "I can hear you…") : bi("Micrófono listo, habla ahora", "Mic ready, speak now"));
+  };
+  const start = () => {
+    view.hidden = false;
+    label.replaceChildren(bi("Activando micrófono, espera…", "Starting mic, wait…"));
+  };
+  return Object.freeze({ view, update, start });
+}
+
+Object.assign(window.App, { audioButtons, micIndicator });
 })();

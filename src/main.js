@@ -15,7 +15,7 @@ const { levelView } = window.App;
 const { loginView } = window.App;
 const { topicView } = window.App;
 const { bi, errorText, initLanguageToggle } = window.App;
-const { createTranslator, TranslationService, confirmExit, createExitGuard, createThemeToggle } = window.App;
+const { homeView, createTranslator, TranslationService, confirmExit, createExitGuard, createThemeToggle } = window.App;
 
 /* Punto de composición: aquí se crean las dependencias y se conectan. */
 
@@ -65,10 +65,15 @@ function start() {
   function openSession(displayName) {
     const course = new CourseService(level, progress, displayName.toLowerCase());
     const nameTag = () => el("span", { textContent: `👤 ${displayName}` });
-    const showLevel = () => {
+    const showHome = () => {
       goBack = requestLogout;
       userBar.replaceChildren(nameTag(), button(bi("Salir", "Log out"), requestLogout));
-      render(levelView({ level, overview: course.overview(), onOpen: showTopic }));
+      render(homeView({ displayName, overview: course.overview(), onOpenLevel: showLevel }));
+    };
+    const showLevel = () => {
+      goBack = showHome;
+      userBar.replaceChildren(nameTag(), button(bi("Salir", "Log out"), requestLogout));
+      render(levelView({ level, overview: course.overview(), onOpen: showTopic, onBack: showHome }));
     };
     const showTopic = (topicId) => {
       const { topic, unlocked } = course.status(topicId);
@@ -80,7 +85,7 @@ function start() {
     theme.enable();
     translator.enable();
     guard.enable();
-    showLevel();
+    showHome();
   }
 
   initLanguageToggle(document.getElementById("lang-toggle"));
